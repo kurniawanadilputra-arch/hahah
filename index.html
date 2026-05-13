@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FULL SLOT FIX ULTIMATE</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:black;
+color:white;
+overflow:hidden;
+}
+
+.rgb{
+position:fixed;
+width:100%;
+height:100%;
+background:linear-gradient(45deg,red,blue,lime,magenta,orange);
+background-size:400% 400%;
+animation:rgb 6s linear infinite;
+filter:blur(25px);
+z-index:-1;
+}
+
+@keyframes rgb{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.page{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+}
+.active{display:flex !important;}
+
+.card{
+position:relative;
+background:rgba(0,0,0,0.75);
+padding:20px;
+border-radius:15px;
+width:280px;
+text-align:center;
+display:flex;
+flex-direction:column;
+gap:8px;
+align-items:center;
+}
+
+.closeBtn{
+position:absolute;
+top:8px;
+right:10px;
+cursor:pointer;
+font-size:20px;
+}
+
+button,input{
+width:80%;
+padding:8px;
+border:none;
+border-radius:8px;
+}
+
+.balance{
+position:fixed;
+top:10px;
+left:10px;
+background:rgba(0,0,0,0.5);
+padding:6px 10px;
+border-radius:8px;
+}
+
+.menu{
+position:fixed;
+top:10px;
+right:15px;
+font-size:26px;
+cursor:pointer;
+}
+
+#history{
+font-size:12px;
+max-height:120px;
+overflow:auto;
+text-align:left;
+width:100%;
+}
+
+#qris{
+display:none;
+width:100%;
+}
+
+/* SELAMAT DATANG */
+#welcomeText{
+transform:scale(0.3);
+opacity:0;
+animation:slow 2.5s ease forwards;
+}
+
+@keyframes slow{
+0%{transform:scale(0.3);opacity:0;}
+60%{opacity:1;}
+100%{transform:scale(1);opacity:1;}
+}
+
+/* WITHDRAW */
+#methodBox{
+display:none;
+flex-direction:column;
+gap:6px;
+width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="rgb"></div>
+
+<div class="balance">
+💰 <span id="saldo">0</span> | 🎰 Free <span id="free">1</span>
+</div>
+
+<div class="menu" onclick="show('menu')">⋮</div>
+
+<!-- 🔊 MUSIC (TETAP PAKAI PUNYAMU) -->
+<audio id="bgm" loop>
+<source src="https://www.image2url.com/r2/default/audio/1778658871091-6523b616-91d0-406b-847b-651a9ab8722d.mp3">
+</audio>
+
+<!-- HOME -->
+<div class="page active" id="home">
+<div class="card">
+<h2 id="welcomeText">🎉 SELAMAT DATANG DI ADIL777</h2>
+<button onclick="show('menu')">MULAI</button>
+</div>
+</div>
+
+<!-- MENU -->
+<div class="page" id="menu">
+<div class="card">
+<div class="closeBtn" onclick="show('menu')">❌</div>
+
+<h3>MENU</h3>
+<button onclick="show('spin')">🎰 SPIN</button>
+<button onclick="show('pay')">💳 BANK</button>
+<button onclick="show('topup')">💰 TOPUP</button>
+<button onclick="show('withdraw')">🏧 TARIK</button>
+
+</div>
+</div>
+
+<!-- SPIN -->
+<div class="page" id="spin">
+<div class="card">
+<div class="closeBtn" onclick="show('menu')">❌</div>
+
+<h3>🎰 SPIN</h3>
+
+<div>
+<span id="r1">❔</span>
+<span id="r2">❔</span>
+<span id="r3">❔</span>
+</div>
+
+<button onclick="spin()">SPIN</button>
+<div id="history"></div>
+
+</div>
+</div>
+
+<!-- BANK -->
+<div class="page" id="pay">
+<div class="card">
+<div class="closeBtn" onclick="show('menu')">❌</div>
+
+<h3>🏦 BANK</h3>
+<button onclick="show('payInput')">LANJUT</button>
+</div>
+</div>
+
+<div class="page" id="payInput">
+<div class="card">
+<div class="closeBtn" onclick="show('menu')">❌</div>
+
+<h3>📱 INPUT 08xxx</h3>
+<input id="nomor" placeholder="08xxxx">
+<button onclick="prosesPay()">PROSES</button>
+
+</div>
+</div>
+
+<!-- TOPUP -->
+<div class="page" id="topup">
+<div class="card">
+<div class="closeBtn" onclick="show('menu')">❌</div>
+
+<h3>TOPUP MIN 10</h3>
+
+<input id="topupVal" placeholder="min 10">
+
+<button onclick="showQRIS()">LANJUT</button>
+
+<div id="qris">
+<img src="https://img.sanishtech.com/u/55979a466beaee530c083d91dbbaf973.jpg" style="width:100%">
+<button onclick="topup()">KONFIRM</button>
+</div>
+
+</div>
+</div>
+
+<!-- WITHDRAW -->
+<div class="page" id="withdraw">
+<div class="card">
+<div class="closeBtn" onclick="show('menu')">❌</div>
+
+<h3>TARIK MIN 10</h3>
+
+<input id="wdVal" placeholder="jumlah">
+
+<button onclick="tarik()">TARIK</button>
+
+<div id="methodBox">
+
+<h4>PILIH METODE</h4>
+
+<button onclick="finishTarik('DANA')">💙 DANA</button>
+<button onclick="finishTarik('OVO')">💜 OVO</button>
+<button onclick="finishTarik('GOPAY')">💚 GOPAY</button>
+
+<hr style="width:100%;opacity:0.3;">
+
+<button onclick="finishTarik('BCA')">🏦 BCA</button>
+<button onclick="finishTarik('BRI')">🏦 BRI</button>
+<button onclick="finishTarik('MANDIRI')">🏦 MANDIRI</button>
+
+</div>
+
+</div>
+</div>
+
+<!-- STATUS -->
+<div class="page" id="status">
+<div class="card">
+<h3 id="statusText">PROSES...</h3>
+</div>
+</div>
+
+<script>
+
+let saldo=0;
+let free=1;
+
+/* SAVE */
+function saveData(){
+localStorage.setItem("saldo", saldo);
+localStorage.setItem("free", free);
+}
+
+/* LOAD */
+function loadData(){
+let s=localStorage.getItem("saldo");
+let f=localStorage.getItem("free");
+
+if(s!==null) saldo=parseInt(s);
+
+if(f===null || isNaN(parseInt(f)) || parseInt(f)<1){
+free=1;
+}else{
+free=parseInt(f);
+}
+}
+
+loadData();
+
+/* NAV */
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+/* 🔊 MUSIC FIX (PAKAI LAGU KAMU, TAPI PASTI NYALA DI WEB) */
+function startMusic(){
+const audio=document.getElementById("bgm");
+audio.volume=0.5;
+
+function tryPlay(){
+audio.play().catch(()=>{});
+}
+
+tryPlay();
+
+document.body.addEventListener("click",()=>{
+tryPlay();
+},{once:true});
+
+window.addEventListener("load",()=>{
+setTimeout(tryPlay,500);
+});
+}
+startMusic();
+
+/* SPIN */
+function spin(){
+
+if(saldo<5 && free<=0){
+alert("saldo min 5");
+return;
+}
+
+let s=["🍒","🍋","🔔","💎","7️⃣","💀"];
+
+let r1=document.getElementById("r1");
+let r2=document.getElementById("r2");
+let r3=document.getElementById("r3");
+
+let run=setInterval(()=>{
+r1.innerText=s[Math.floor(Math.random()*s.length)];
+r2.innerText=s[Math.floor(Math.random()*s.length)];
+r3.innerText=s[Math.floor(Math.random()*s.length)];
+},60);
+
+setTimeout(()=>{
+
+clearInterval(run);
+
+let a=s[Math.floor(Math.random()*s.length)];
+let b=s[Math.floor(Math.random()*s.length)];
+let c=s[Math.floor(Math.random()*s.length)];
+
+r1.innerText=a;
+r2.innerText=b;
+r3.innerText=c;
+
+if(free>0){
+free=0;
+}else{
+saldo-=5;
+}
+
+let reward=0;
+if(a===b&&b===c) reward=10;
+else if(a===b||b===c||a===c) reward=5;
+
+saldo+=reward;
+
+document.getElementById("saldo").innerText=saldo;
+document.getElementById("free").innerText=free;
+
+saveData();
+
+let h=document.getElementById("history");
+let d=document.createElement("div");
+d.innerText=`🎰 ${a}${b}${c} → +${reward}`;
+h.prepend(d);
+
+},1200);
+}
+
+/* BANK */
+function prosesPay(){
+
+let n=document.getElementById("nomor").value;
+if(!n) return alert("isi 08xxx");
+
+show('status');
+document.getElementById("statusText").innerText="PROSES...";
+
+setTimeout(()=>{
+document.getElementById("statusText").innerText="VERIFIKASI...";
+
+setTimeout(()=>{
+document.getElementById("statusText").innerText="BERHASIL MENCANTUMKAN BANK";
+
+setTimeout(()=>{
+document.getElementById("nomor").value="";
+show('menu');
+},1200);
+
+},1200);
+
+},1200);
+}
+
+/* TOPUP */
+function showQRIS(){
+let v=parseInt(document.getElementById("topupVal").value);
+if(!v||v<10) return alert("min 10");
+document.getElementById("qris").style.display="block";
+}
+
+function topup(){
+let v=parseInt(document.getElementById("topupVal").value);
+
+show('status');
+document.getElementById("statusText").innerText="PROSES TOPUP...";
+
+setTimeout(()=>{
+document.getElementById("statusText").innerText="BERHASIL TOPUP";
+
+setTimeout(()=>{
+saldo+=v;
+document.getElementById("saldo").innerText=saldo;
+saveData();
+
+document.getElementById("qris").style.display="none";
+show('menu');
+
+},1200);
+
+},1200);
+}
+
+/* WITHDRAW */
+function tarik(){
+let v=parseInt(document.getElementById("wdVal").value);
+
+if(!v||v<10) return alert("min 10");
+if(v>saldo) return alert("saldo kurang");
+
+show('status');
+document.getElementById("statusText").innerText="PROSES PENARIKAN...";
+
+setTimeout(()=>{
+document.getElementById("statusText").innerText="VERIFIKASI BANK / EWALLET...";
+
+setTimeout(()=>{
+show('withdraw');
+document.getElementById("methodBox").style.display="flex";
+window.tarikAmount=v;
+},1200);
+
+},1200);
+}
+
+function finishTarik(method){
+
+document.getElementById("wdVal").value="";
+
+saldo-=window.tarikAmount;
+document.getElementById("saldo").innerText=saldo;
+saveData();
+
+document.getElementById("methodBox").style.display="none";
+
+show('status');
+document.getElementById("statusText").innerText=`BERHASIL TARIK ${method}`;
+
+setTimeout(()=>show('menu'),1500);
+}
+
+</script>
+
+</body>
+</html>
